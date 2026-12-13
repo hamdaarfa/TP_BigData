@@ -80,7 +80,7 @@ services:
     ports: ["8082:8081"]
 
   minio:
-    image: minio/minio:latest
+    image: quay.io/minio/minio:latest
     container_name: minio
     networks: [bigdata-net]
     command: server /data --console-address ":9001"
@@ -90,13 +90,13 @@ services:
       MINIO_ROOT_PASSWORD: minioadmin123
     volumes: [minio-data:/data]
     healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
       interval: 15s
       timeout: 5s
       retries: 5
 
   minio-init:   # crée les buckets bronze / silver / gold
-    image: minio/mc:latest
+    image: quay.io/minio/mc:latest
     networks: [bigdata-net]
     depends_on:
       minio: {condition: service_healthy}
@@ -116,3 +116,5 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__EXECUTOR: SequentialExecutor
     volumes: ["../airflow:/opt/airflow/dags", "../src:/opt/app/src", "../data:/opt/app/data", "../results:/opt/app/results"]
+
+
